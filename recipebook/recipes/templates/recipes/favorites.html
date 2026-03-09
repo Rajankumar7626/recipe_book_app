@@ -1,0 +1,36 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}My Favorites — Recipe Book{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="page-header">
+        <div>
+            <h1>❤️ My Favorites</h1>
+            <p><strong>{{ recipes.count }}</strong> saved recipe{{ recipes.count|pluralize }}</p>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-outline-warm">
+            <i class="bi bi-search me-2"></i>Discover More
+        </a>
+    </div>
+
+    {% if recipes %}
+    <div class="row g-4">
+        {% for recipe in recipes %}
+        <div class="col-xl-4 col-md-6">
+            {% include 'recipes/partials/recipe_card.html' %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🔖</div>
+        <h3>No saved recipes yet</h3>
+        <p>Browse recipes and click the bookmark button to save them here.</p>
+        <a href="{% url 'home' %}" class="btn btn-warm btn-lg">
+            <i class="bi bi-search me-2"></i>Browse Recipes
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

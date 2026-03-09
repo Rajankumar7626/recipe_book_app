@@ -1,0 +1,42 @@
+{% load static %}
+<div class="recipe-card {% if featured %}recipe-card--featured{% endif %}">
+    <a href="{% url 'recipe_detail' recipe.pk %}" class="recipe-card__image-link">
+        <div class="recipe-card__img-wrap">
+            {% if recipe.image %}
+            <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="recipe-card__img" loading="lazy">
+            {% else %}
+            <div class="recipe-card__img-placeholder">
+                <span>🍽️</span>
+            </div>
+            {% endif %}
+            {% if recipe.category %}
+            <span class="recipe-card__category">{{ recipe.category.icon }} {{ recipe.category.name }}</span>
+            {% endif %}
+        </div>
+    </a>
+    <div class="recipe-card__body">
+        <a href="{% url 'recipe_detail' recipe.pk %}" class="recipe-card__title-link">
+            <h3 class="recipe-card__title">{{ recipe.title }}</h3>
+        </a>
+        <p class="recipe-card__desc">{{ recipe.description|truncatewords:20 }}</p>
+        <div class="recipe-card__meta">
+            {% if recipe.total_time %}
+            <span class="meta-badge"><i class="bi bi-clock me-1"></i>{{ recipe.total_time }}m</span>
+            {% endif %}
+            {% if recipe.servings %}
+            <span class="meta-badge"><i class="bi bi-people me-1"></i>{{ recipe.servings }}</span>
+            {% endif %}
+            <span class="meta-badge likes-count" data-recipe-id="{{ recipe.pk }}">
+                <i class="bi bi-heart{% if recipe.pk in liked_ids %}-fill{% endif %} me-1"></i>
+                {{ recipe.likes_count|default:0 }}
+            </span>
+        </div>
+        <div class="recipe-card__footer">
+            <div class="recipe-card__author">
+                <div class="author-avatar">{{ recipe.author.username|first|upper }}</div>
+                <span>{{ recipe.author.username }}</span>
+            </div>
+            <span class="recipe-card__date">{{ recipe.created_at|date:"M d, Y" }}</span>
+        </div>
+    </div>
+</div>

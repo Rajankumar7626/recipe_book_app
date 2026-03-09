@@ -1,0 +1,56 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Sign In — Recipe Book{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-bg-decoration"></div>
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-80">
+            <div class="col-md-5">
+                <div class="auth-card">
+                    <div class="auth-card__header">
+                        <div class="auth-logo">🍳</div>
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to your Recipe Book account</p>
+                    </div>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Password</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% if form.non_field_errors %}
+                        <div class="auth-error">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-warm w-100 btn-lg">
+                            Sign In
+                        </button>
+                    </form>
+                    <div class="auth-card__footer">
+                        Don't have an account?
+                        <a href="{% url 'register' %}">Create one for free →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('input').forEach(el => el.classList.add('form-control'));
+</script>
+{% endblock %}

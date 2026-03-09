@@ -1,0 +1,262 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}{{ recipe.title }} — Recipe Book{% endblock %}
+
+{% block content %}
+<div class="recipe-detail">
+
+    <!-- Hero -->
+    <div class="recipe-hero">
+        {% if recipe.image %}
+        <div class="recipe-hero__bg" style="background-image: url('{{ recipe.image.url }}')"></div>
+        {% else %}
+        <div class="recipe-hero__bg recipe-hero__bg--empty"></div>
+        {% endif %}
+        <div class="recipe-hero__overlay"></div>
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-lg-8">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb recipe-breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                            {% if recipe.category %}
+                            <li class="breadcrumb-item"><a href="{% url 'home' %}?category={{ recipe.category.id }}">{{ recipe.category.name }}</a></li>
+                            {% endif %}
+                            <li class="breadcrumb-item active">{{ recipe.title|truncatewords:5 }}</li>
+                        </ol>
+                    </nav>
+                    {% if recipe.category %}
+                    <span class="recipe-hero__category">{{ recipe.category.icon }} {{ recipe.category.name }}</span>
+                    {% endif %}
+                    <h1 class="recipe-hero__title">{{ recipe.title }}</h1>
+                    <p class="recipe-hero__desc">{{ recipe.description }}</p>
+                    <div class="recipe-hero__meta">
+                        <div class="author-chip">
+                            <div class="author-avatar">{{ recipe.author.username|first|upper }}</div>
+                            <div>
+                                <div class="author-name">{{ recipe.author.username }}</div>
+                                <div class="publish-date">{{ recipe.created_at|date:"F j, Y" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container recipe-content-wrap">
+        <div class="row g-5">
+
+            <!-- Main Content -->
+            <div class="col-lg-8">
+
+                <!-- Stats Bar -->
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <i class="bi bi-clock stat-icon"></i>
+                        <div>
+                            <div class="stat-label">Prep Time</div>
+                            <div class="stat-value">{{ recipe.prep_time }} min</div>
+                        </div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="bi bi-fire stat-icon"></i>
+                        <div>
+                            <div class="stat-label">Cook Time</div>
+                            <div class="stat-value">{{ recipe.cook_time }} min</div>
+                        </div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="bi bi-alarm stat-icon"></i>
+                        <div>
+                            <div class="stat-label">Total Time</div>
+                            <div class="stat-value">{{ recipe.total_time }} min</div>
+                        </div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <i class="bi bi-people stat-icon"></i>
+                        <div>
+                            <div class="stat-label">Servings</div>
+                            <div class="stat-value">{{ recipe.servings }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ingredients -->
+                <div class="recipe-section">
+                    <h2 class="recipe-section__title">
+                        <span class="section-number">01</span>
+                        Ingredients
+                    </h2>
+                    <ul class="ingredients-list">
+                        {% for ingredient in recipe.ingredients_list %}
+                        <li class="ingredient-item">
+                            <span class="ingredient-check">
+                                <input type="checkbox" id="ing_{{ forloop.counter }}" class="ingredient-checkbox">
+                                <label for="ing_{{ forloop.counter }}">{{ ingredient }}</label>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Instructions -->
+                <div class="recipe-section">
+                    <h2 class="recipe-section__title">
+                        <span class="section-number">02</span>
+                        Instructions
+                    </h2>
+                    <ol class="instructions-list">
+                        {% for step in recipe.instructions_list %}
+                        <li class="instruction-step">
+                            <div class="step-number">{{ forloop.counter }}</div>
+                            <div class="step-text">{{ step }}</div>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="recipe-sidebar sticky-top" style="top: 90px;">
+
+                    <!-- Image (if hero failed) -->
+                    {% if recipe.image %}
+                    <div class="sidebar-image-card">
+                        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="action-card">
+                        <!-- Like Button -->
+                        <button class="action-btn like-btn {% if is_liked %}liked{% endif %}"
+                                id="likeBtn" data-recipe-id="{{ recipe.pk }}"
+                                {% if not user.is_authenticated %}onclick="window.location='{% url 'login' %}'"{% endif %}>
+                            <i class="bi bi-heart{% if is_liked %}-fill{% endif %} me-2"></i>
+                            <span id="likesCount">{{ recipe.likes_count }}</span> Likes
+                        </button>
+
+                        <!-- Favorite Button -->
+                        <button class="action-btn fav-btn {% if is_favorited %}favorited{% endif %}"
+                                id="favBtn" data-recipe-id="{{ recipe.pk }}"
+                                {% if not user.is_authenticated %}onclick="window.location='{% url 'login' %}'"{% endif %}>
+                            <i class="bi bi-bookmark{% if is_favorited %}-fill{% endif %} me-2"></i>
+                            {% if is_favorited %}Saved{% else %}Save{% endif %}
+                        </button>
+
+                        <!-- Print -->
+                        <button class="action-btn" onclick="window.print()">
+                            <i class="bi bi-printer me-2"></i>Print
+                        </button>
+                    </div>
+
+                    <!-- Author Edit Controls -->
+                    {% if user == recipe.author %}
+                    <div class="author-actions-card">
+                        <h6>Your Recipe</h6>
+                        <a href="{% url 'recipe_edit' recipe.pk %}" class="btn btn-outline-warm w-100 mb-2">
+                            <i class="bi bi-pencil me-2"></i>Edit Recipe
+                        </a>
+                        <a href="{% url 'recipe_delete' recipe.pk %}" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-trash me-2"></i>Delete Recipe
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recipe Info -->
+                    <div class="info-card">
+                        <h6>Recipe Details</h6>
+                        <div class="info-row">
+                            <span>Category</span>
+                            <strong>{{ recipe.category.name|default:"Uncategorized" }}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Published</span>
+                            <strong>{{ recipe.created_at|date:"M d, Y" }}</strong>
+                        </div>
+                        {% if recipe.updated_at != recipe.created_at %}
+                        <div class="info-row">
+                            <span>Updated</span>
+                            <strong>{{ recipe.updated_at|date:"M d, Y" }}</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Recipes -->
+        {% if related %}
+        <div class="related-section">
+            <div class="section-header">
+                <h2 class="section-title">More {{ recipe.category.name|default:"Recipes" }}</h2>
+            </div>
+            <div class="row g-4">
+                {% for r in related %}
+                <div class="col-lg-3 col-md-6">
+                    {% include 'recipes/partials/recipe_card.html' with recipe=r %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const likeBtn = document.getElementById('likeBtn');
+    const favBtn = document.getElementById('favBtn');
+
+    if (likeBtn && likeBtn.dataset.recipeId) {
+        likeBtn.addEventListener('click', function() {
+            fetch(`/recipe/${this.dataset.recipeId}/like/`, {
+                method: 'POST',
+                headers: {'X-CSRFToken': getCookie('csrftoken')},
+            }).then(r => r.json()).then(data => {
+                document.getElementById('likesCount').textContent = data.count;
+                likeBtn.classList.toggle('liked', data.liked);
+                likeBtn.querySelector('i').className = data.liked ? 'bi bi-heart-fill me-2' : 'bi bi-heart me-2';
+            });
+        });
+    }
+
+    if (favBtn && favBtn.dataset.recipeId) {
+        favBtn.addEventListener('click', function() {
+            fetch(`/recipe/${this.dataset.recipeId}/favorite/`, {
+                method: 'POST',
+                headers: {'X-CSRFToken': getCookie('csrftoken')},
+            }).then(r => r.json()).then(data => {
+                favBtn.classList.toggle('favorited', data.favorited);
+                favBtn.querySelector('i').className = data.favorited ? 'bi bi-bookmark-fill me-2' : 'bi bi-bookmark me-2';
+                favBtn.childNodes[1].textContent = data.favorited ? ' Saved' : ' Save';
+            });
+        });
+    }
+
+    // Ingredient checkbox
+    document.querySelectorAll('.ingredient-checkbox').forEach(cb => {
+        cb.addEventListener('change', function() {
+            this.closest('li').classList.toggle('checked', this.checked);
+        });
+    });
+
+    function getCookie(name) {
+        let value = `; ${document.cookie}`;
+        let parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+});
+</script>
+{% endblock %}
