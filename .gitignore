@@ -1,23 +1,26 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
 # Python
 __pycache__/
 *.py[cod]
-*.pyc
-*.pyo
-*.pyd
 
-# Virtual environments
 .venv/
 venv/
 env/
 ENV/
+recipebook/venv/
 
-# Django stuff:
+# Django and local files
 *.log
 local_settings.py
 db.sqlite3
 media/
 recipebook/media/
 recipe_images/
+staticfiles/
 
 # Byte-compiled / optimized / DLL files
 *.so
@@ -32,18 +35,15 @@ eggs/
 # Pytest
 .pytest_cache/
 
-# VS Code
 .vscode/
 
 # macOS
 .DS_Store
+Thumbs.db
+Desktop.ini
 
 # IDEs
 .idea/
 
 # node modules
 node_modules/
-
-# env files
-.env
-.env.*

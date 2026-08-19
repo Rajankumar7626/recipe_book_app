@@ -28,6 +28,9 @@ def home(request):
     if category_id:
         recipes = recipes.filter(category_id=category_id)
 
+    # Order recipes to avoid pagination warning
+    recipes = recipes.order_by('-created_at')
+
     paginator = Paginator(recipes, getattr(settings, 'RECIPES_PER_PAGE', 9))
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
