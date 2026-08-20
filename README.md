@@ -1,4 +1,4 @@
-# 🍳 Recipe Book App
+# 🍳 Recipe Book App -- https://recipe-book-app-two-iota.vercel.app/
 
 A full-featured Django recipe sharing platform with user authentication, CRUD operations, image uploads, search, filtering, likes, and favorites.
 
