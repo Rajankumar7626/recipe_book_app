@@ -1,14 +1,8 @@
-{% load static %}
+{% load static recipe_filters %}
 <div class="recipe-card {% if featured %}recipe-card--featured{% endif %}">
     <a href="{% url 'recipe_detail' recipe.pk %}" class="recipe-card__image-link">
         <div class="recipe-card__img-wrap">
-            {% if recipe.image %}
-            <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="recipe-card__img" loading="lazy">
-            {% else %}
-            <div class="recipe-card__img-placeholder">
-                <span>🍽️</span>
-            </div>
-            {% endif %}
+            <img src="{{ recipe|recipe_image_url }}" alt="{{ recipe.title }}" class="recipe-card__img" loading="lazy">
             {% if recipe.category %}
             <span class="recipe-card__category">{{ recipe.category.icon }} {{ recipe.category.name }}</span>
             {% endif %}

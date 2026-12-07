@@ -1,4 +1,5 @@
 {% extends 'recipes/base.html' %}
+{% load recipe_filters %}
 
 {% block title %}My Recipes — Recipe Book{% endblock %}
 
@@ -21,11 +22,7 @@
             <div class="recipe-card my-recipe-card">
                 <a href="{% url 'recipe_detail' recipe.pk %}" class="recipe-card__image-link">
                     <div class="recipe-card__img-wrap">
-                        {% if recipe.image %}
-                        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="recipe-card__img">
-                        {% else %}
-                        <div class="recipe-card__img-placeholder"><span>🍽️</span></div>
-                        {% endif %}
+                        <img src="{{ recipe|recipe_image_url }}" alt="{{ recipe.title }}" class="recipe-card__img">
                         {% if recipe.category %}
                         <span class="recipe-card__category">{{ recipe.category.icon }} {{ recipe.category.name }}</span>
                         {% endif %}

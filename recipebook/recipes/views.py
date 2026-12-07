@@ -75,6 +75,19 @@ def recipe_detail(request, pk):
     })
 
 
+def _save_recipe_safely(request, recipe):
+    """Save a recipe, falling back without image if storage is read-only."""
+    try:
+        recipe.save()
+    except OSError:
+        recipe.image = None
+        recipe.save()
+        messages.warning(
+            request,
+            'Recipe saved, but image upload is not supported on this read-only host—a default photo is shown instead.',
+        )
+
+
 @login_required
 def recipe_create(request):
     ensure_default_categories()
@@ -83,7 +96,7 @@ def recipe_create(request):
         if form.is_valid():
             recipe = form.save(commit=False)
             recipe.author = request.user
-            recipe.save()
+            _save_recipe_safely(request, recipe)
             messages.success(request, f'🎉 "{recipe.title}" has been published!')
             return redirect('recipe_detail', pk=recipe.pk)
     else:
@@ -102,9 +115,10 @@ def recipe_edit(request, pk):
     if request.method == 'POST':
         form = RecipeForm(request.POST, request.FILES, instance=recipe)
         if form.is_valid():
-            form.save()
-            messages.success(request, f'✅ "{recipe.title}" has been updated!')
-            return redirect('recipe_detail', pk=recipe.pk)
+            edited_recipe = form.save(commit=False)
+            _save_recipe_safely(request, edited_recipe)
+            messages.success(request, f'✅ "{edited_recipe.title}" has been updated!')
+            return redirect('recipe_detail', pk=edited_recipe.pk)
     else:
         form = RecipeForm(instance=recipe)
     return render(request, 'recipes/recipe_form.html', {'form': form, 'action': 'Edit', 'recipe': recipe})

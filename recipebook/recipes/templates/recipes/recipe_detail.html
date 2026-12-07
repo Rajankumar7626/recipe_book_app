@@ -1,5 +1,5 @@
 {% extends 'recipes/base.html' %}
-{% load static %}
+{% load static recipe_filters %}
 
 {% block title %}{{ recipe.title }} — Recipe Book{% endblock %}
 
@@ -8,11 +8,7 @@
 
     <!-- Hero -->
     <div class="recipe-hero">
-        {% if recipe.image %}
-        <div class="recipe-hero__bg" style="background-image: url('{{ recipe.image.url }}')"></div>
-        {% else %}
-        <div class="recipe-hero__bg recipe-hero__bg--empty"></div>
-        {% endif %}
+        <div class="recipe-hero__bg" style="background-image: url('{{ recipe|recipe_image_url }}')"></div>
         <div class="recipe-hero__overlay"></div>
         <div class="container position-relative">
             <div class="row">
@@ -127,12 +123,10 @@
             <div class="col-lg-4">
                 <div class="recipe-sidebar sticky-top" style="top: 90px;">
 
-                    <!-- Image (if hero failed) -->
-                    {% if recipe.image %}
+                    <!-- Image -->
                     <div class="sidebar-image-card">
-                        <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+                        <img src="{{ recipe|recipe_image_url }}" alt="{{ recipe.title }}">
                     </div>
-                    {% endif %}
 
                     <!-- Action Buttons -->
                     <div class="action-card">
