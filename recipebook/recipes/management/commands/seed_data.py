@@ -4,19 +4,10 @@ Run: python manage.py seed_data
 """
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
-from recipes.models import Category, Recipe
+from recipes.models import Category, Recipe, DEFAULT_CATEGORIES
 
 
-CATEGORIES = [
-    ('Breakfast', '🌅'),
-    ('Lunch', '☀️'),
-    ('Dinner', '🌙'),
-    ('Dessert', '🍰'),
-    ('Snacks', '🥨'),
-    ('Drinks', '🥤'),
-    ('Vegetarian', '🥗'),
-    ('Quick & Easy', '⚡'),
-]
+CATEGORIES = DEFAULT_CATEGORIES
 
 SAMPLE_RECIPES = [
     {

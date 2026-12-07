@@ -67,6 +67,11 @@ class RecipeForm(forms.ModelForm):
             }),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].required = False
+        self.fields['category'].empty_label = 'Select a category (optional)'
+
     def clean_image(self):
         image = self.cleaned_data.get('image')
         if image and hasattr(image, 'size') and image.size > 5 * 1024 * 1024:

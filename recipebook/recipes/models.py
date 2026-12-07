@@ -15,6 +15,26 @@ class Category(models.Model):
         return self.name
 
 
+DEFAULT_CATEGORIES = [
+    ('Breakfast', '🌅'),
+    ('Lunch', '☀️'),
+    ('Dinner', '🌙'),
+    ('Dessert', '🍰'),
+    ('Snacks', '🥨'),
+    ('Drinks', '🥤'),
+    ('Vegetarian', '🥗'),
+    ('Quick & Easy', '⚡'),
+]
+
+
+def ensure_default_categories():
+    """Populate default categories if none exist yet."""
+    if not Category.objects.exists():
+        Category.objects.bulk_create(
+            [Category(name=name, icon=icon) for name, icon in DEFAULT_CATEGORIES]
+        )
+
+
 class Recipe(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()

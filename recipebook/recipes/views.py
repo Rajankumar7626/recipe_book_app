@@ -9,7 +9,7 @@ from django.http import JsonResponse
 from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-from .models import Recipe, Category, Like, Favorite
+from .models import Recipe, Category, Like, Favorite, ensure_default_categories
 from .forms import RecipeForm, RegisterForm, SearchForm
 
 
@@ -77,6 +77,7 @@ def recipe_detail(request, pk):
 
 @login_required
 def recipe_create(request):
+    ensure_default_categories()
     if request.method == 'POST':
         form = RecipeForm(request.POST, request.FILES)
         if form.is_valid():
@@ -92,6 +93,7 @@ def recipe_create(request):
 
 @login_required
 def recipe_edit(request, pk):
+    ensure_default_categories()
     recipe = get_object_or_404(Recipe, pk=pk)
     if recipe.author != request.user:
         messages.error(request, 'You can only edit your own recipes.')
