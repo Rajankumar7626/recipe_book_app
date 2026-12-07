@@ -67,6 +67,12 @@ class RecipeForm(forms.ModelForm):
             }),
         }
 
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image and hasattr(image, 'size') and image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('Image file size must be 5 MB or less.')
+        return image
+
 
 class SearchForm(forms.Form):
     query = forms.CharField(

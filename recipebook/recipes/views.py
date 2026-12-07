@@ -7,6 +7,8 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.http import JsonResponse
 from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 from .models import Recipe, Category, Like, Favorite
 from .forms import RecipeForm, RegisterForm, SearchForm
 
@@ -25,8 +27,8 @@ def home(request):
             Q(title__icontains=query) | Q(ingredients__icontains=query) |
             Q(description__icontains=query)
         )
-    if category_id:
-        recipes = recipes.filter(category_id=category_id)
+    if category_id and category_id.isdigit():
+        recipes = recipes.filter(category_id=int(category_id))
 
     # Order recipes to avoid pagination warning
     recipes = recipes.order_by('-created_at')
@@ -136,6 +138,7 @@ def favorites(request):
     return render(request, 'recipes/favorites.html', {'recipes': favorite_recipes, 'liked_ids': liked_ids})
 
 
+@require_POST
 @login_required
 def toggle_like(request, pk):
     recipe = get_object_or_404(Recipe, pk=pk)
@@ -148,6 +151,7 @@ def toggle_like(request, pk):
     return JsonResponse({'liked': liked, 'count': recipe.likes.count()})
 
 
+@require_POST
 @login_required
 def toggle_favorite(request, pk):
     recipe = get_object_or_404(Recipe, pk=pk)
@@ -184,12 +188,20 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, f'Welcome back, {user.username}! 👋')
-            return redirect(request.GET.get('next', 'home'))
+            next_url = request.GET.get('next', '')
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect('home')
     else:
         form = AuthenticationForm()
     return render(request, 'recipes/login.html', {'form': form})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     messages.info(request, 'You have been logged out. See you soon!')
